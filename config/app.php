@@ -53,7 +53,7 @@ return [
     */
 
     // 'url' => env('APP_URL', 'http://localhost'),
-'url' => env('APP_URL', 'https://yuosefstore.up.railway.app'),
+'url' => env('APP_URL', 'https://p1-production-cc12.up.railway.app'),
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
