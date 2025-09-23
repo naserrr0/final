@@ -21,22 +21,22 @@ class UserController extends Controller
     {
         $query = User::query();
 
-        if ($request->has('search') && $request->search) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('phone', 'like', "%{$search}%");
-            });
-        }
+       if ($request->filled('search')) {
+    $search = trim($request->search);
+    $query->where(function ($q) use ($search) {
+        $q->where('name', 'like', "%{$search}%")
+          ->orWhere('email', 'like', "%{$search}%")
+          ->orWhere('phone', 'like', "%{$search}%");
+    });
+}
 
-        if ($request->has('role') && $request->role) {
-            $query->where('role', $request->role);
-        }
+if ($request->filled('role')) {
+    $query->where('role', $request->role);
+}
 
-        if ($request->has('status') && $request->status !== '') {
-            $query->where('is_active', $request->status);
-        }
+if ($request->filled('status')) {
+    $query->where('is_active', $request->status);
+}
 
         $users = $query->withCount('orders')
             ->orderBy('created_at', 'desc')

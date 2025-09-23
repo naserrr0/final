@@ -20,38 +20,42 @@ class OrderController extends Controller
     /**
      * عرض قائمة الطلبات
      */
-    public function index(Request $request)
-    {
-        $query = Order::with(['user', 'items.product']);
+   public function index(Request $request)
+{
+    $query = Order::with(['user', 'items.product']);
 
-        if ($request->has('status') && $request->status) {
-            $query->where('status', $request->status);
-        }
-
-        if ($request->has('search') && $request->search) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('order_code', 'like', "%{$search}%")
-                  ->orWhereHas('user', function ($userQuery) use ($search) {
-                      $userQuery->where('name', 'like', "%{$search}%")
-                               ->orWhere('email', 'like', "%{$search}%");
-                  });
-            });
-        }
-
-        if ($request->has('date_from') && $request->date_from) {
-            $query->whereDate('created_at', '>=', $request->date_from);
-        }
-
-        if ($request->has('date_to') && $request->date_to) {
-            $query->whereDate('created_at', '<=', $request->date_to);
-        }
-
-        $orders = $query->orderBy('created_at', 'desc')->paginate(15);
-        $orderStatuses = ['PENDING', 'PAID', 'CANCELLED', 'COMPLETED'];
-
-        return view('admin.orders.index', compact('orders', 'orderStatuses'));
+    // فلتر حسب الحالة
+    if ($request->filled('status')) {
+        $query->where('status', $request->status);
     }
+
+    // بحث في كود الطلب أو اسم/بريد المستخدم
+    if ($request->filled('search')) {
+        $search = trim($request->search);
+        $query->where(function ($q) use ($search) {
+            $q->where('order_code', 'like', "%{$search}%")
+              ->orWhereHas('user', function ($userQuery) use ($search) {
+                  $userQuery->where('name', 'like', "%{$search}%")
+                           ->orWhere('email', 'like', "%{$search}%");
+              });
+        });
+    }
+
+    // فلتر حسب تاريخ البداية
+    if ($request->filled('date_from')) {
+        $query->whereDate('created_at', '>=', $request->date_from);
+    }
+
+    // فلتر حسب تاريخ النهاية
+    if ($request->filled('date_to')) {
+        $query->whereDate('created_at', '<=', $request->date_to);
+    }
+
+    $orders = $query->orderBy('created_at', 'desc')->paginate(15);
+    $orderStatuses = ['PENDING', 'PAID', 'CANCELLED', 'COMPLETED'];
+
+    return view('admin.orders.index', compact('orders', 'orderStatuses'));
+}
 
     /**
      * عرض تفاصيل الطلب

@@ -23,7 +23,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
             'user.active' => \App\Http\Middleware\CheckUserActive::class,
             'cors' => \App\Http\Middleware\CorsMiddleware::class,
+            'verified' => \App\Http\Middleware\EnsureEmailIsVerified::class, // إضافة هذا
         ]);
+
+      
 
         // إعدادات API middleware
         $middleware->api(prepend: [

@@ -15,7 +15,7 @@
 
     <h1 class="mb-4">لوحة الإدارة</h1>
 
- <!-- إحصائيات عامة - قابلة للنقر -->
+ <!--إحصائيات عامة  -->
 <div class="row mb-4">
     <div class="col-md-3">
         <a href="{{ route('admin.users.index') }}" class="text-decoration-none">

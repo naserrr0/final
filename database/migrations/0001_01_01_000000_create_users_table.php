@@ -41,6 +41,11 @@ class CreateUsersTable extends Migration
             $table->longText('payload');
             $table->integer('last_activity')->index();
         });
+        
+        Schema::table('users', function (Blueprint $table) {
+            if (!Schema::hasColumn('users', 'email_verified_at')) {
+                $table->timestamp('email_verified_at')->nullable()->after('email');
+            }});
     }
 
     /**
@@ -51,6 +56,9 @@ class CreateUsersTable extends Migration
         Schema::dropIfExists('users');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
-    }
-
-}
+        Schema::table('users', function (Blueprint $table) {
+            if (Schema::hasColumn('users', 'email_verified_at')) {
+                $table->dropColumn('email_verified_at');
+            }
+        });
+    }}

@@ -21,27 +21,28 @@ class ProductController extends Controller
     /**
      * عرض قائمة المنتجات
      */
-    public function index(Request $request)
-    {
-        $query = Product::with('category');
+  public function index(Request $request)
+{
+    $query = Product::with('category');
 
-        if ($request->has('search') && $request->search) {
-            $query->where('name', 'like', '%' . $request->search . '%');
-        }
-
-        if ($request->has('category') && $request->category) {
-            $query->where('category_id', $request->category);
-        }
-
-        if ($request->has('status') && $request->status !== '') {
-            $query->where('is_active', $request->status);
-        }
-
-        $products = $query->orderBy('created_at', 'desc')->paginate(15);
-        $categories = Category::where('is_active', true)->get();
-
-        return view('admin.products.index', compact('products', 'categories'));
+    if ($request->filled('search')) {
+        $search = trim($request->search);
+        $query->where('name', 'like', '%' . $search . '%');
     }
+
+    if ($request->filled('category')) {
+        $query->where('category_id', $request->category);
+    }
+
+    if ($request->filled('status')) {
+        $query->where('is_active', $request->status);
+    }
+
+    $products = $query->orderBy('created_at', 'desc')->paginate(15);
+    $categories = Category::where('is_active', true)->get();
+
+    return view('admin.products.index', compact('products', 'categories'));
+}
 
     /**
      * عرض نموذج إضافة منتج جديد

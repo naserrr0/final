@@ -17,24 +17,25 @@ class CategoryController extends Controller
     /**
      * عرض قائمة الفئات
      */
-    public function index(Request $request)
-    {
-        $query = Category::query();
+ public function index(Request $request)
+{
+    $query = Category::query();
 
-        if ($request->has('search') && $request->search) {
-            $query->where('name', 'like', '%' . $request->search . '%');
-        }
-
-        if ($request->has('status') && $request->status !== '') {
-            $query->where('is_active', $request->status);
-        }
-
-        $categories = $query->withCount('products')
-            ->orderBy('created_at', 'desc')
-            ->paginate(15);
-
-        return view('admin.categories.index', compact('categories'));
+    if ($request->filled('search')) {
+        $search = trim($request->search); // إزالة المسافات الزائدة
+        $query->where('name', 'like', '%' . $search . '%');
     }
+
+    if ($request->filled('status')) {
+        $query->where('is_active', $request->status);
+    }
+
+    $categories = $query->withCount('products')
+        ->orderBy('created_at', 'desc')
+        ->paginate(15);
+
+    return view('admin.categories.index', compact('categories'));
+}
 
     /**
      * عرض نموذج إضافة فئة جديدة
