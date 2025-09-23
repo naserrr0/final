@@ -1,28 +1,66 @@
 <?php
-use Illuminate\Http\Request;
+
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\AdminController;
 
-Route::post('/test-token', function (Request $request) {
-    // حاول جلب أول مستخدم
-    $user = \App\Models\User::first();
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+*/
 
-    if (!$user) {
-        // إذا لم يكن هناك مستخدم، أنشئ واحدًا تجريبيًا
-        $user = \App\Models\User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-            'password' => bcrypt('password123'),
-            'role' => 'customer',
-        ]);
-    }
+Route::prefix('v1')->group(function () {
 
-    // أنشئ توكن له
-    $token = $user->createToken('test-token', ['*'])->plainTextToken;
+    // Public routes
+    Route::prefix('auth')->group(function () {
+        Route::post('register', [AuthController::class, 'register']);
+        Route::post('login', [AuthController::class, 'login']);
+    });
 
-    return response()->json([
-        'message' => 'تم إنشاء التوكن بنجاح',
-        'token' => $token,
-        'user_id' => $user->id,
-        'user_email' => $user->email,
-    ]);
+    Route::get('categories', [CategoryController::class, 'index']);
+    Route::get('products', [ProductController::class, 'index']);
+    Route::get('products/{product:slug}', [ProductController::class, 'show']);
+
+    // Protected routes
+    Route::middleware('auth:sanctum')->group(function () {
+
+        Route::prefix('auth')->group(function () {
+            Route::get('me', [AuthController::class, 'me']);
+            Route::post('logout', [AuthController::class, 'logout']);
+        });
+
+        // Customer only
+        Route::middleware('role:customer')->group(function () {
+            Route::prefix('orders')->group(function () {
+                Route::get('/', [OrderController::class, 'index']);
+                Route::post('/', [OrderController::class, 'store']);
+                Route::get('{order:order_code}', [OrderController::class, 'show']);
+            });
+        });
+
+        // Admin only
+        Route::prefix('admin')->middleware('role:admin')->group(function () {
+            // Dashboard
+            Route::get('dashboard', [AdminController::class, 'dashboard']);
+
+            // Users
+            Route::get('users', [AdminController::class, 'users']);
+            Route::patch('users/{user}/toggle', [AdminController::class, 'toggleUser']);
+
+            // Categories (CRUD except index/show)
+            Route::apiResource('categories', CategoryController::class)->except(['index', 'show']);
+
+            // Products (CRUD except index/show)
+            Route::apiResource('products', ProductController::class)->except(['index', 'show']);
+            Route::post('products/{product}/images', [ProductController::class, 'uploadImages']);
+
+            // Orders
+            Route::get('orders', [AdminController::class, 'orders']);
+            Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus']);
+        });
+    });
 });
