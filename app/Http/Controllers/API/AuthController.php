@@ -131,27 +131,22 @@ class AuthController extends Controller
             'message' => 'تم إرسال رابط التحقق إلى بريدك الإلكتروني'
         ]);
     }
+public function verifyEmail(Request $request, $id, $hash)
+{
+    $user = User::findOrFail($id);
 
-    // التحقق عبر API (رابط موقع API/email/verify)
-    public function verifyEmail(Request $request)
-    {
-        $validated = $request->validate([
-            'id'   => 'required|integer',
-            'hash' => 'required|string',
-        ]);
+    // التحقق من التوقيع يتم تلقائياً عبر middleware 'signed'
 
-        $user = User::findOrFail($validated['id']);
-
-        if (! hash_equals((string) $validated['hash'], sha1($user->getEmailForVerification()))) {
-            return response()->json(['message' => 'رابط التحقق غير صالح'], 400);
-        }
-
-        if ($user->hasVerifiedEmail()) {
-            return response()->json(['message' => 'البريد الإلكتروني مؤكد مسبقاً']);
-        }
-
-        $user->markEmailAsVerified();
-
-        return response()->json(['message' => 'تم تأكيد بريدك الإلكتروني بنجاح']);
+    if (! hash_equals((string) $hash, sha1($user->getEmailForVerification()))) {
+        return response()->json(['message' => 'رابط التحقق غير صالح'], 400);
     }
+
+    if ($user->hasVerifiedEmail()) {
+        return response()->json(['message' => 'البريد الإلكتروني مؤكد مسبقاً']);
+    }
+
+    $user->markEmailAsVerified();
+
+    return response()->json(['message' => 'تم تأكيد بريدك الإلكتروني بنجاح']);
+}
 }

@@ -21,6 +21,7 @@ class AdminController extends Controller
             'categories_count' => Category::count(),
             'pending_orders' => Order::where('status', 'PENDING')->count(),
             'total_revenue' => Order::where('status', 'COMPLETED')->sum('total_amount'),
+            
         ];
 
         return response()->json([

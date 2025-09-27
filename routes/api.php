@@ -14,7 +14,8 @@ use App\Http\Controllers\Api\AdminController;
 */
 
 Route::prefix('v1')->group(function () {
-
+       Route::get('email/verify', [AuthController::class, 'verifyEmail'])->name('api.verification.verify');
+       Route::post('email/resend', [AuthController::class, 'resendVerification']);
     // Public routes
     Route::prefix('auth')->group(function () {
         Route::post('register', [AuthController::class, 'register']);

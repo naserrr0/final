@@ -2,24 +2,26 @@
 
 namespace App\Notifications;
 
-// File: app/Notifications/CustomVerifyEmail.php
-
-
 use Illuminate\Auth\Notifications\VerifyEmail as VerifyEmailNotification;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Request;
 
 class CustomVerifyEmail extends VerifyEmailNotification
 {
     /**
-     * إنشاء رابط التحقق
+     * تحديد رابط التحقق بناءً على نوع الطلب (ويب أو API)
      */
     protected function verificationUrl($notifiable)
     {
+        $routeName = Request::wantsJson()
+            ? 'api.verification.verify'   // ← للطلبات API
+            : 'verification.verify';      // ← للطلبات الويب
+
         return URL::temporarySignedRoute(
-            'verification.verify',
+            $routeName,
             Carbon::now()->addMinutes(Config::get('auth.verification.expire', 60)),
             [
                 'id' => $notifiable->getKey(),
